@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Team Elite</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  /* النظام الأزرق الافتراضي */
+  --bg: #020b14;
+  --bg2: #051624;
+  --bg3: #092236;
+  --menu-bg: rgba(5, 22, 36, 0.95);
+  --header-bg: rgba(2, 11, 20, 0.7);
+  --loader-bg: rgba(5, 22, 36, 0.95);
+  --img-bg: #102a45;
+  --card-bg: rgba(9, 34, 54, 0.4);
+  
+  --primary-rgb: 0, 210, 255;
+  --primary: #00d2ff;
+  --primary-hover: #00a8ff;
+  --border: rgba(var(--primary-rgb), 0.2);
+  --shadow-neon: 0 0 20px rgba(var(--primary-rgb), 0.3);
+  
+  --danger: #ff4d4d;
+  --danger-hover: #ff3333;
+  --silver: #a8b0bd;
+  --text: #f0f4f8;
+  --header-h: 84px;
+}
+
+/* النظام الأحمر الشامل (يغير كل شيء) */
+body.theme-red {
+  --bg: #140202;
+  --bg2: #240505;
+  --bg3: #360909;
+  --menu-bg: rgba(36, 5, 5, 0.95);
+  --header-bg: rgba(20, 2, 2, 0.7);
+  --loader-bg: rgba(36, 5, 5, 0.95);
+  --img-bg: #451010;
+  --card-bg: rgba(54, 9, 9, 0.4);
+
+  --primary-rgb: 255, 51, 51;
+  --primary: #ff3333;
+  --primary-hover: #e60000;
+  --border: rgba(255, 51, 51, 0.3);
+  --shadow-neon: 0 0 25px rgba(255, 51, 51, 0.4);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: 'Cairo', sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at top left, rgba(var(--primary-rgb), 0.15), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(168, 176, 189, 0.05), transparent 40%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: all 0.5s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+.noise {
+  pointer-events: none;
+  position: fixed; inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  z-index: 50;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  transition: background 0.5s ease;
+}
+
+.header-inner {
+  height: 100%; max-width: 1280px; margin: 0 auto;
+  padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+}
+
+.brand {
+  display: flex; align-items: center; gap: 14px; direction: rtl; cursor: pointer;
+  transition: transform 0.2s;
+}
+.brand:hover { transform: scale(1.02); }
+.logo-wrap {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-neon);
+  flex: none;
+  transition: all 0.5s ease;
+}
+.logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.brand-text { line-height: 1.2; }
+.brand-name { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 0 10px rgba(var(--primary-rgb), 0.5); }
+.brand-sub { margin-top: 4px; color: var(--silver); font-size: 13px; font-weight: 600; }
+
+.menu-btn {
+  width: 48px; height: 48px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(var(--primary-rgb), 0.05);
+  color: var(--primary); display: grid; place-items: center;
+  transition: all 0.3s ease; direction: ltr;
+}
+.menu-btn:hover { background: rgba(var(--primary-rgb), 0.15); box-shadow: var(--shadow-neon); }
+.menu-lines { width: 22px; height: 20px; position: relative; }
+.line {
+  position: absolute; right: 0; height: 2px; width: 100%;
+  border-radius: 2px; background: currentColor;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.line.top { top: 2px; } .line.mid { top: 9px; } .line.bot { top: 16px; }
+body.menu-open .line.top { top: 9px; transform: rotate(45deg); }
+body.menu-open .line.mid { opacity: 0; width: 0; }
+body.menu-open .line.bot { top: 9px; transform: rotate(-45deg); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+  z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+body.menu-open .overlay { opacity: 1; pointer-events: auto; }
+
+.side-menu {
+  position: fixed; top: calc(var(--header-h) + 10px); left: 20px;
+  width: 280px; background: var(--menu-bg);
+  border: 1px solid var(--border); border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 20px rgba(var(--primary-rgb), 0.1);
+  z-index: 45; transform: translateX(-120%);
+  opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  backdrop-filter: blur(15px); overflow: hidden;
+}
+body.menu-open .side-menu { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+.sm-head { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center; }
+.sm-title { font-weight: 900; font-size: 18px; margin: 0; color: #fff; }
+.menu-links { padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+.menu-link {
+  width: 100%; border: none; background: transparent; color: var(--silver);
+  border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; transition: all 0.3s ease;
+}
+.menu-link:hover { background: rgba(var(--primary-rgb), 0.15); color: #fff; padding-right: 22px; }
+.menu-link .ico { color: var(--primary); display: flex; }
+
+main { position: relative; z-index: 2; }
+.page {
+  display: none; min-height: 100vh; padding-top: var(--header-h);
+  opacity: 0; transform: translateY(20px);
+}
+.page.active {
+  display: block; animation: pageIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes pageIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+.hero { min-height: calc(100vh - var(--header-h)); display: flex; align-items: center; justify-content: center; }
+.hero-inner { width: 100%; text-align: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px;
+  border-radius: 99px; border: 1px solid var(--border); background: rgba(var(--primary-rgb), 0.1);
+  color: var(--primary); font-size: 14px; font-weight: 700; margin-bottom: 20px;
+}
+.title {
+  margin: 0; font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; line-height: 1.1;
+  background: linear-gradient(to right, #fff, var(--silver));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.subtitle { margin: 10px 0 0; font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 800; color: var(--primary); text-shadow: var(--shadow-neon); }
+.desc {
+  margin: 20px auto 0; max-width: 600px; color: var(--silver); font-size: 1.1rem; line-height: 1.8; font-weight: 600;
+}
+
+.actions { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  border: none; border-radius: 16px; padding: 15px 28px; font-weight: 800; font-size: 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all 0.3s ease; position: relative; overflow: hidden; cursor: pointer;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn-primary {
+  background: var(--primary); color: #fff; box-shadow: var(--shadow-neon);
+}
+.btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 30px rgba(var(--primary-rgb), 0.5); }
+
+.btn-danger {
+  background: var(--danger); color: #fff; box-shadow: 0 0 15px rgba(255, 77, 77, 0.2);
+}
+.btn-danger:hover { background: var(--danger-hover); box-shadow: 0 0 25px rgba(255, 77, 77, 0.5); }
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.03); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-outline:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+
+.btn-discord {
+  background: rgba(88, 101, 242, 0.1); color: #5865F2; border: 1px solid rgba(88, 101, 242, 0.5);
+}
+.btn-discord:hover { background: #5865F2; color: #fff; border-color: #5865F2; box-shadow: 0 0 20px rgba(88, 101, 242, 0.4); }
+
+.section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; margin: 0 0 30px; text-align: center; color: #fff; }
+
+.glass-card {
+  background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 30px; padding: 40px; backdrop-filter: blur(10px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative;
+  transition: all 0.5s ease;
+}
+.feature-text { color: var(--text); line-height: 2.2; font-size: 18px; font-weight: 600; text-align: right; direction: rtl; }
+.feature-text p { margin-bottom: 15px; }
+.feature-text p strong { color: var(--primary); font-size: 22px; }
+
+.discord-contact {
+  display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 30px;
+}
+.discord-avatar {
+  width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--primary);
+  box-shadow: var(--shadow-neon); object-fit: cover; margin-bottom: 15px; transition: all 0.5s ease;
+}
+.discord-name { font-size: 24px; font-weight: 800; color: #fff; margin: 0; }
+.discord-username { font-size: 16px; color: var(--silver); margin: 5px 0 0; }
+
+.divider {
+  height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 40px 0;
+}
+
+.works-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; margin-top: 20px;
+}
+.work-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; cursor: pointer; transition: all 0.3s ease;
+}
+.work-card:hover {
+  transform: translateY(-5px); border-color: var(--primary); box-shadow: var(--shadow-neon);
+}
+.work-img-wrapper {
+  width: 100%; height: 180px; background: var(--img-bg); overflow: hidden; transition: background 0.5s ease;
+}
+.work-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.work-card:hover .work-img-wrapper img { transform: scale(1.05); }
+.work-info { padding: 15px; text-align: center; }
+.work-title { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+
+.no-works-msg { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: var(--silver); font-weight: 600; font-size: 18px; }
+
+.admin-works-list {
+  display: flex; flex-direction: column; gap: 12px; margin-top: 20px; max-height: 400px; overflow-y: auto; padding-left: 5px;
+}
+.admin-work-row {
+  display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.02);
+  padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); gap: 15px;
+}
+.admin-work-info { display: flex; align-items: center; gap: 15px; }
+.admin-work-thumb { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+.admin-work-name { font-weight: 700; color: #fff; font-size: 16px; }
+
+.modal {
+  position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+}
+.modal.active { display: flex; }
+.modal-content {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 24px;
+  max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 25px;
+  box-shadow: var(--shadow-neon); position: relative; animation: modalIn 0.3s ease forwards;
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+.modal-close {
+  position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.05);
+  border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center;
+}
+.modal-close:hover { background: rgba(255,255,255,0.15); color: var(--primary); }
+.modal-img { width: 100%; height: 250px; object-fit: cover; border-radius: 16px; margin-bottom: 20px; border: 1px solid var(--border); }
+.modal-title { font-size: 24px; font-weight: 900; color: #fff; margin: 0 0 15px 0; text-align: center; }
+.modal-label { font-weight: 800; color: var(--primary); margin: 15px 0 5px 0; font-size: 15px; }
+.modal-desc { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 10px; font-weight: 600; color: var(--text); line-height: 1.6; white-space: pre-line; }
+.modal-currency { font-size: 18px; font-weight: 800; color: var(--primary); text-shadow: var(--shadow-neon); }
+
+.admin-form {
+  max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;
+}
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-group label { font-weight: 700; color: #fff; font-size: 15px; }
+.form-group input, .form-group textarea {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px; color: #fff; font-family: inherit; font-size: 15px;
+  transition: border-color 0.3s;
+}
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: inset 0 0 5px rgba(var(--primary-rgb),0.2); }
+.form-group input[type="file"] { padding: 8px; cursor: pointer; }
+
+.discord-loader {
+  position: fixed; inset: 0; background: var(--loader-bg); z-index: 99999;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  backdrop-filter: blur(15px); color: #fff; text-align: center;
+  transition: background 0.5s ease;
+}
+.discord-loader.active { display: flex; }
+.spinner {
+  width: 60px; height: 60px; border: 5px solid rgba(var(--primary-rgb), 0.2);
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 1s linear infinite; margin-bottom: 20px;
+}
+.loader-text { font-size: 26px; font-weight: 900; text-shadow: var(--shadow-neon); margin: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 768px) {
+  .wrap { padding: 30px 15px; }
+  .glass-card { padding: 25px; }
+  .actions { flex-direction: column; }
+  .btn { width: 100%; }
+  .title { font-size: 2.8rem; }
+  .admin-work-row { flex-direction: column; text-align: center; }
+  .admin-work-info { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div id="discordLoader" class="discord-loader">
+  <div class="spinner"></div>
+  <h3 class="loader-text">جاري نقلك لعالم Team Elite...</h3>
+</div>
+
+<header>
+<div class="header-inner">
+<button class="menu-btn" id="menuBtn" aria-label="فتح القائمة">
+<span class="menu-lines">
+<span class="line top"></span>
+<span class="line mid"></span>
+<span class="line bot"></span>
+</span>
+</button>
+
+<div class="brand" onclick="checkAdmin()">
+<div class="logo-wrap">
+<img id="headerLogo" src="logo.png" alt="Team Elite Logo" onerror="this.src='https://api.dicebear.com/9.x/identicon/svg?seed=TeamElite&backgroundColor=00d2ff'" />
+</div>
+<div class="brand-text">
+<div class="brand-name">Team Elite</div>
+<div class="brand-sub">موقع عرض اعمال</div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="side-menu" id="sideMenu">
+<div class="sm-head">
+<p class="sm-title">القائمة السريعة</p>
+</div>
+<div class="menu-links">
+<button class="menu-link" data-go="home">
+<span>الرئيسية</span>
+<span class="ico" id="ico-home"></span>
+</button>
+<button class="menu-link" data-go="about">
+<span>التعريف</span>
+<span class="ico" id="ico-about"></span>
+</button>
+<button class="menu-link" data-go="works">
+<span>الاعمال</span>
+<span class="ico" id="ico-works"></span>
+</button>
+</div>
+</aside>
+
+<main>
+<section class="page active" id="homePage">
+<div class="wrap hero">
+<div class="hero-inner">
+<div class="pill">
+<svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Team Elite
+</div>
+<h1 class="title">Team Elite</h1>
+<h2 class="subtitle">الافضل فالمجال.</h2>
+<div class="actions">
+<button class="btn btn-primary" data-go="about">استكشاف</button>
+<button class="btn btn-discord" onclick="joinDiscord()">
+<svg width="24" height="24" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.1,46,96,53,91,65.69,84.69,65.69Z"/></svg>
+انضم الآن
+</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="aboutPage">
+<div class="wrap">
+<h2 class="section-title">التعريف</h2>
+<div class="glass-card">
+<div class="feature-text" id="aboutContent"></div>
+<div class="actions" style="margin-top:30px;">
+<button class="btn btn-primary" data-go="works">الاعمال</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="worksPage">
+<div class="wrap">
+<h2 class="section-title">التواصل</h2>
+<div class="discord-contact">
+<img src="discord.png" class="discord-avatar" alt="Discord Avatar" onerror="this.src='https://api.dicebear.com/9.x/bottts-neutral/svg?seed=TeamEliteAdmin&backgroundColor=00d2ff'">
+<h3 class="discord-name">TEAM ELITE</h3>
+<p class="discord-username">@.7p7.</p>
+</div>
+<div class="divider"></div>
+<h2 class="section-title">معرض الأعمال</h2>
+<div class="works-grid" id="worksGrid"></div>
+</div>
+</section>
+
+<section class="page" id="adminPage">
+<div class="wrap">
+<h2 class="section-title">لوحة التحكم</h2>
+<div class="glass-card">
+  
+<h3 style="color:#fff; font-size:22px; font-weight:800; text-align:center; margin-bottom:20px;">إعدادات الموقع العامة</h3>
+<div class="admin-form">
+  <div class="form-group">
+    <label>رابط سيرفر الديسكورد (Team Elite):</label>
+    <div style="display:flex; gap:10px;">
+      <input type="text" id="adminDiscordLink" placeholder="أدخل الرابط الجديد..." style="flex:1;" />
+      <button type="button" class="btn btn-primary" style="padding: 10px 20px;" onclick="saveSettings('discord')">حفظ</button>
+    </div>
+  </div>
+
+  <div class="form-group" style="margin-top: 10px;">
+    <label>نص قسم (التعريف):</label>
+    <textarea id="adminAboutText" rows="6" placeholder="اكتب نص التعريف الجديد هنا..."></textarea>
+    <button type="button" class="btn btn-primary" onclick="saveSettings('about')">حفظ نص التعريف</button>
+  </div>
+
+  <div class="form-group" style="margin-top: 10px;">
+    <label>لون الموقع العام (واللوجو والخلفية):</label>
+    <div style="display: flex; gap: 10px;">
+      <button type="button" class="btn btn-outline" style="flex:1; border-color: #00d2ff; color:#00d2ff;" onclick="setTheme('blue')">أزرق (الأساسي)</button>
+      <button type="button" class="btn btn-outline" style="flex:1; border-color: #ff3333; color:#ff3333;" onclick="setTheme('red')">أحمر (الكامل)</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<h3 style="color:#fff; font-size:22px; font-weight:800; text-align:center; margin-bottom:20px;">نشر وإدارة الأعمال</h3>
+<form class="admin-form" onsubmit="publishWork(event)">
+<div class="form-group">
+<label>إضافة صورة العمل:</label>
+<input type="file" id="workImg" accept="image/*" required />
+</div>
+<div class="form-group">
+<label>اسم البكج أو العمل:</label>
+<input type="text" id="workTitle" placeholder="مثال: بوت حماية متكامل" required />
+</div>
+<div class="form-group">
+<label>التفاصيل:</label>
+<textarea id="workDesc" rows="4" placeholder="اكتب تفاصيل وميزات العمل هنا..." required></textarea>
+</div>
+<div class="form-group">
+<label>السعر / العملة المقبولة:</label>
+<input type="text" id="workCurrency" placeholder="مثال: 50 ريال / 5000 كريدت" required />
+</div>
+<button type="submit" class="btn btn-primary" style="width: 100%;">نشر العمل الجديد</button>
+</form>
+
+<h3 style="color:#fff; font-size:20px; font-weight:800; text-align:center; margin-top:30px; margin-bottom:15px;">الأعمال الحالية</h3>
+<div class="admin-works-list" id="adminWorksList"></div>
+
+<div class="actions" style="margin-top: 30px;">
+<button class="btn btn-outline" onclick="exitAdmin()" style="width: 100%;">الخروج من لوحة التحكم</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="workModal" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<button class="modal-close" onclick="closeModal(event)">✕</button>
+<img id="modalImg" src="" class="modal-img" alt="صورة العمل">
+<h3 id="modalTitle" class="modal-title"></h3>
+<div class="modal-label">التفاصيل:</div>
+<div id="modalDesc" class="modal-desc"></div>
+<div class="modal-label">العملة المقبولة / الشراء:</div>
+<div id="modalCurrency" class="modal-currency"></div>
+</div>
+</div>
+
+<script>
+const defaultDiscordLink = "https://discord.gg/wctYdxnFj";
+const defaultAboutText = `مرحبا بكم في لوحة تعريف Team Elite
+مبرمج ومطور بوتات وملفات بلغة JavaScript و Python، أتميز بإنشاء ملفات حسب طلب العميل وبأدق التفاصيل.
+يتضمن تحت إنشاء Team Elite، أعضاء التيم:
+Noolder، هوبي مهدي، وريان مصمم بكجات معروف.
+تم إنشاء التيم لضمان خدمة ممتازة تشمل البوتات والملفات لضمان بيئة لعب ممتازة لسيرفرك.
+شاكرين لكم جميعاً.`;
+
+let worksData = [];
+try {
+  worksData = JSON.parse(localStorage.getItem('team_elite_works')) || [];
+} catch(e) { worksData = []; }
+
+function loadSettings() {
+  const savedTheme = localStorage.getItem('team_elite_theme') || 'blue';
+  const logo = document.getElementById('headerLogo');
+  
+  if (savedTheme === 'red') {
+    document.body.classList.add('theme-red');
+    logo.src = 'logo1.png';
+  } else {
+    document.body.classList.remove('theme-red');
+    logo.src = 'logo.png';
+  }
+  
+  const savedAbout = localStorage.getItem('team_elite_about') || defaultAboutText;
+  document.getElementById('aboutContent').innerHTML = savedAbout.replace(/\n/g, '<br>');
+  document.getElementById('adminAboutText').value = savedAbout;
+
+  const savedLink = localStorage.getItem('team_elite_discord') || defaultDiscordLink;
+  document.getElementById('adminDiscordLink').value = savedLink;
+}
+
+document.getElementById('ico-home').innerHTML = `<svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 22V12h6v10" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+document.getElementById('ico-about').innerHTML = `<svg viewBox="0 0 24 24" fill="none" width="20" height="20"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 8h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+document.getElementById('ico-works').innerHTML = `<svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function go(target) {
+  if(document.body.classList.contains('menu-open')) closeMenu();
+  const current = document.querySelector('.page.active');
+  if (current) {
+    current.style.opacity = '0';
+    current.style.transform = 'translateY(-20px)';
+    setTimeout(() => { current.classList.remove('active'); current.style = ''; activatePage(target); }, 300);
+  } else { activatePage(target); }
+}
+
+function activatePage(target) {
+  const el = document.getElementById(target + 'Page');
+  if(el) { el.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+
+document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.go)));
+
+const body = document.body;
+const menuBtn = document.getElementById('menuBtn');
+const overlay = document.getElementById('overlay');
+function toggleMenu() { body.classList.toggle('menu-open'); }
+function closeMenu() { body.classList.remove('menu-open'); }
+menuBtn.addEventListener('click', toggleMenu);
+overlay.addEventListener('click', closeMenu);
+
+function joinDiscord() {
+  document.getElementById('discordLoader').classList.add('active');
+  const link = localStorage.getItem('team_elite_discord') || defaultDiscordLink;
+  setTimeout(() => {
+    window.location.href = link;
+    setTimeout(() => document.getElementById('discordLoader').classList.remove('active'), 1000);
+  }, 2000);
+}
+
+function checkAdmin() {
+  let password = prompt("أدخل كلمة السر للدخول إلى لوحة التحكم:");
+  if (password === "Nnoollddar0101") { renderAdminWorks(); go('admin'); } 
+  else if (password !== null) { alert("كلمة السر خاطئة! لا يمكنك الدخول."); }
+}
+function exitAdmin() { go('home'); }
+
+function saveSettings(type) {
+  if (type === 'discord') {
+    localStorage.setItem('team_elite_discord', document.getElementById('adminDiscordLink').value);
+    alert('تم حفظ رابط الديسكورد بنجاح!');
+  } else if (type === 'about') {
+    const text = document.getElementById('adminAboutText').value;
+    localStorage.setItem('team_elite_about', text);
+    document.getElementById('aboutContent').innerHTML = text.replace(/\n/g, '<br>');
+    alert('تم حفظ نص التعريف بنجاح!');
+  }
+}
+
+function setTheme(color) {
+  const logo = document.getElementById('headerLogo');
+  if (color === 'red') {
+    document.body.classList.add('theme-red');
+    localStorage.setItem('team_elite_theme', 'red');
+    logo.src = 'logo1.png';
+  } else {
+    document.body.classList.remove('theme-red');
+    localStorage.setItem('team_elite_theme', 'blue');
+    logo.src = 'logo.png';
+  }
+  alert('تم تغيير لون الموقع والخلفية بنجاح!');
+}
+
+function renderWorks() {
+  const grid = document.getElementById('worksGrid');
+  if (!grid) return;
+  if (worksData.length === 0) {
+    grid.innerHTML = `<div class="no-works-msg">لم يتم نشر أي أعمال حتى الآن. تواصل معنا أو تحقق لاحقاً!</div>`;
+    return;
+  }
+  grid.innerHTML = worksData.map((work, index) => `
+    <div class="work-card" onclick="openModal(${index})">
+      <div class="work-img-wrapper">
+        <img src="${work.img}" alt="${work.title}" onerror="this.src='https://api.dicebear.com/9.x/identicon/svg?seed=${index}&backgroundColor=00d2ff'">
+      </div>
+      <div class="work-info">
+        <h4 class="work-title">${work.title}</h4>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminWorks() {
+  const adminList = document.getElementById('adminWorksList');
+  if (!adminList) return;
+  if (worksData.length === 0) {
+    adminList.innerHTML = `<p style="text-align:center; color: var(--silver); font-weight:600;">لا توجد أعمال منشورة حالياً.</p>`;
+    return;
+  }
+  adminList.innerHTML = worksData.map((work, index) => `
+    <div class="admin-work-row">
+      <div class="admin-work-info">
+        <img src="${work.img}" class="admin-work-thumb" onerror="this.src='https://api.dicebear.com/9.x/identicon/svg?seed=${index}&backgroundColor=00d2ff'">
+        <span class="admin-work-name">${work.title}</span>
+      </div>
+      <button class="btn btn-danger" style="padding: 6px 15px; font-size:14px; border-radius:10px;" onclick="deleteWork(${index})">حذف العمل</button>
+    </div>
+  `).join('');
+}
+
+window.deleteWork = function(index) {
+  if(confirm(`هل أنت متأكد من رغبتك في حذف العمل "${worksData[index].title}"؟`)) {
+    worksData.splice(index, 1); 
+    localStorage.setItem('team_elite_works', JSON.stringify(worksData)); 
+    alert("تم الحذف بنجاح!"); renderWorks(); renderAdminWorks(); 
+  }
+}
+
+function openModal(index) {
+  const work = worksData[index];
+  document.getElementById('modalImg').src = work.img;
+  document.getElementById('modalTitle').innerText = work.title;
+  document.getElementById('modalDesc').innerText = work.desc;
+  document.getElementById('modalCurrency').innerText = work.currency;
+  document.getElementById('workModal').classList.add('active');
+}
+function closeModal(event) { document.getElementById('workModal').classList.remove('active'); }
+
+function resizeImage(base64Str, callback) {
+  let img = new Image();
+  img.src = base64Str;
+  img.onload = () => {
+    let canvas = document.createElement('canvas');
+    let MAX_WIDTH = 500;
+    let width = img.width;
+    let height = img.height;
+    if (width > height && width > MAX_WIDTH) {
+      height *= MAX_WIDTH / width;
+      width = MAX_WIDTH;
+    } else if (height > width && height > MAX_WIDTH) {
+      width *= MAX_WIDTH / height;
+      height = MAX_WIDTH;
+    }
+    canvas.width = width;
+    canvas.height = height;
+    let ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    callback(canvas.toDataURL('image/jpeg', 0.6));
+  };
+}
+
+function publishWork(event) {
+  event.preventDefault();
+  const titleInput = document.getElementById('workTitle');
+  const descInput = document.getElementById('workDesc');
+  const currencyInput = document.getElementById('workCurrency');
+  const imgFile = document.getElementById('workImg').files[0];
+  if (!imgFile) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    resizeImage(e.target.result, function(compressedImg) {
+      worksData.push({
+        title: titleInput.value,
+        desc: descInput.value,
+        currency: currencyInput.value,
+        img: compressedImg
+      });
+      
+      try {
+        localStorage.setItem('team_elite_works', JSON.stringify(worksData));
+        alert("تم النشر بنجاح!");
+        document.querySelector('.admin-form').reset();
+        renderWorks(); renderAdminWorks(); go('works'); 
+      } catch (err) {
+        alert("فشل النشر! مساحة الـ Storage ممتلئة. يرجى مسح بعض الأعمال القديمة.");
+      }
+    });
+  };
+  reader.readAsDataURL(imgFile);
+}
+
+window.onload = () => { loadSettings(); renderWorks(); };
+</script>
+</body>
+</html>
